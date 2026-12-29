@@ -1,0 +1,5 @@
+"scenario","frequency_factor","severity_factor","total_claim_cost","profit","profit_margin"
+"Baseline",1,1,3077379.60539827,294741.60182299,6.99
+"Higher Frequency",1.2,1,3692855.52647792,-320734.319256663,-7.61
+"Higher Severity",1,1.3,4000593.48701775,-628472.27979649,-14.91
+"Combined Stress",1.2,1.3,4800712.1844213,-1428590.97720004,-33.89

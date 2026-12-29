@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="travel_insurance.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="2544"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="policies" custom_title="0" dock_id="1" table="4,8:mainpolicies"/><dock_state state="000000ff00000000fd0000000100000002000005bb00000386fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000000005bb0000013400ffffff000002590000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings><table schema="main" name="policies" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="49"/><column index="2" value="109"/><column index="3" value="122"/><column index="4" value="249"/><column index="5" value="40"/><column index="6" value="57"/><column index="7" value="300"/><column index="8" value="60"/><column index="9" value="126"/><column index="10" value="48"/><column index="11" value="31"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table></browse_table_settings></tab_browse><tab_sql><sql name="SQL 1*">--PROJECT: Travel Insurance Risk Analysis and Premium Pricing
+--Author: Salim Ouled-Mohamed
+
+--PART 1: DATA QUALITY ASSESSMENT
+
+--1.1 Dataset overview
+
+Select  
+  COUNT(*) AS total_policies,
+  COUNT(DISTINCT Destination) AS total_destinations,
+  COUNT(DISTINCT Agency) AS total_agencies,
+  COUNT(DISTINCT &quot;Product Name&quot;) AS total_products
+FROM policies;
+
+--1.2 Checking for missing and suspicious values
+
+SELECT
+     SUM(CASE WHEN AGE &gt; 100 THEN 1 ELSE 0 END) AS suspicious_age,
+	 SUM(CASE WHEN DURATION &lt; 0 THEN 1 ELSE 0 END) AS negative_duration,
+	 SUM(CASE WHEN Duration = 0 THEN 1 ELSE 0 END) AS zero_duration,
+     SUM(CASE WHEN &quot;Net Sales&quot; &lt; 0 THEN 1 ELSE 0 END) AS negative_sales,
+     SUM(CASE WHEN Gender IS NULL OR Gender = '' THEN 1 ELSE 0 END) AS missing_gender
+FROM policies;
+
+--1.3 Investigating suspicious ages
+
+SELECT 
+    Age,
+    COUNT(*) AS frequency
+FROM policies
+WHERE Age &gt; 100
+GROUP BY Age	 
+ORDER BY frequency DESC;
+-- All 984 iinvestigations above age 100 have age 118 which suggests a potential placeholder or recording error. We replace age 118 with NULL to preserve other policy information.
+
+-- 1.4 Investigating invalid travel durations
+
+SELECT
+    Duration,
+    COUNT(*) AS frequency,
+    MIN(&quot;Net Sales&quot;) AS minimum_sales,
+    MAX(&quot;Net Sales&quot;) AS maximum_sales
+FROM policies
+WHERE Duration &lt;= 0
+GROUP BY Duration
+ORDER BY Duration ASC;
+-- Negative durations are logically invalid and will be excluded. Zero durations are ambiguous as we cannot determine whether they represent same day trips or recording errors.
+--Therefore, they will be replaced with null. Other information from these policies will be preserved.
+
+-- 1.5 Investigating negative sales
+
+SELECT
+    Claim,
+    COUNT(*) AS frequency,
+    MIN(&quot;Net Sales&quot;) AS minimum_sales,
+    MAX(&quot;Net Sales&quot;) AS maximum_sales,
+    AVG(&quot;Net Sales&quot;) AS average_sales
+FROM policies
+WHERE &quot;Net Sales&quot; &lt; 0
+GROUP BY Claim;
+-- Negative sales may represent refunds, cancellations or accounting adjustments. 3 negative sales records contain reported claims. We exclude negative sales from the primary pricing
+-- analysis and assess their impact through sensitivity analysis.
+
+--1.6 investigating missing gender
+
+SELECT
+    Gender,
+    COUNT(*) AS frequency,
+    ROUND(100.0 * COUNT(*) / 
+        (SELECT COUNT(*) FROM policies), 2) AS percentage
+FROM policies
+GROUP BY Gender;
+-- Gender information is missing for 71.23% of records. We excluse gender from risk modelling due to insufficient coverage. All otherwise eligible observations are preserved
+
+-- PART 2: DATA CLEANING
+
+-- 2.1 Creating a cleaned dataset
+
+CREATE VIEW policies_clean AS
+
+SELECT
+    Agency,
+    &quot;Agency Type&quot; AS agency_type,
+    &quot;Distribution Channel&quot; AS distribution_channel,
+    &quot;Product Name&quot; AS product_name,
+    Claim,
+    CASE WHEN Duration = 0 THEN NULL
+         ELSE Duration END AS duration,
+    Destination,
+    &quot;Net Sales&quot; AS net_sales,
+    &quot;Commision (in value)&quot; AS commission,
+    CASE WHEN Age = 118 THEN NULL
+         ELSE Age END AS age
+FROM policies
+WHERE Duration &gt;= 0
+AND &quot;Net Sales&quot; &gt;= 0;
+
+-- 2.2 Verifying the cleaned dataset
+SELECT
+    COUNT(*) AS total_policies,
+    MIN(Duration) AS minimum_duration,
+    MAX(Age) AS maximum_age,
+    MIN(net_sales) AS minimum_sales
+FROM policies_clean;
+-- The cleaned dataset contains 62643 observations, retaining 98.92% of the original dataset. 
+
+-- Part 3: Actuarial risk analysis
+
+-- 3.1 overall claim probability
+SELECT
+    COUNT(*) AS total_policies,
+    SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END) AS total_claims,
+    ROUND(100.0 * SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+    / COUNT(*), 4) AS claim_probability
+FROM policies_clean;
+-- The overall observed claim probability is 1.475%. Approximately 15 claims were reported per 1000 policies.
+
+-- 3.2 Claim probability by destination
+
+SELECT
+    Destination,
+    COUNT(*) AS total_policies,
+    SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        AS total_claims,
+    ROUND(100.0 * SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        / COUNT(*), 4) AS claim_probability
+FROM policies_clean
+GROUP BY Destination
+HAVING COUNT(*) &gt;= 500
+ORDER BY claim_probability DESC; 
+-- Singapore recorded the highest observed claim probability among destinations with at least 500 policies (4.265%). This represents approximately 2.89 times the overall rate.
+-- Singapore accounts for approximately 60.82% of all policies with claims despite representing 21.04% of policies.
+
+-- 3.3 Claim probability by age group 
+
+SELECT
+    CASE
+        WHEN age &lt; 25 THEN 'Under 25'
+        WHEN age &lt; 35 THEN '25-34'
+        WHEN age &lt; 45 THEN '35-44'
+        WHEN age &lt; 60 THEN '45-59'
+        ELSE '60+'
+    END AS age_group,
+
+    COUNT(*) AS total_policies,
+
+    SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        AS total_claims,
+
+    ROUND(100.0 * SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        / COUNT(*), 4) AS claim_probability
+
+FROM policies_clean
+
+WHERE age IS NOT NULL
+
+GROUP BY age_group
+
+ORDER BY MIN(age);
+-- Claim probability a U-shaped pattern across age groups. Travellers under 25 recorded the highest claim rate (2.696%), while those aged 35-44 recorded the lowest (0.9821%).
+-- Claim probability increases with age. 
+
+-- 3.4 Claim probability by travel duration
+
+SELECT
+    CASE
+        WHEN duration &lt;= 7 THEN '1-7 days'
+        WHEN duration &lt;= 14 THEN '8-14 days'
+        WHEN duration &lt;= 30 THEN '15-30 days'
+        WHEN duration &lt;= 60 THEN '31-60 days'
+        WHEN duration &lt;= 90 THEN '61-90 days'
+        ELSE '91+ days'
+    END AS duration_group,
+
+    COUNT(*) AS total_policies,
+
+    SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        AS total_claims,
+
+    ROUND(100.0 * SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        / COUNT(*), 4) AS claim_probability
+
+FROM policies_clean
+
+WHERE duration IS NOT NULL
+
+GROUP BY duration_group
+
+ORDER BY MIN(duration);
+-- Observed claim probability increases across all duration groups. Policies exceeding 90 days exhibit approximately 5.34 times the claim probability of policies lasting 1-7 days.
+-- Travel duration appears to be a relevant pricing variable.
+
+--PART 4: INSURANCE PRODUCT ANALYSIS
+
+-- 4.1 Claim probability and average sales by product
+
+SELECT
+    product_name,
+    COUNT(*) AS total_policies,
+
+    SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        AS total_claims,
+
+    ROUND(100.0 * SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        / COUNT(*), 4) AS claim_probability,
+
+    ROUND(AVG(net_sales), 2) AS average_sales,
+
+    ROUND(AVG(duration), 2) AS average_duration
+
+FROM policies_clean
+
+GROUP BY product_name
+HAVING COUNT(*) &gt;= 500
+
+ORDER BY claim_probability DESC;
+-- The Annual Silver Plan exhibits the highest observed claim probability (11.1664%) and anverage net sales (224.55). Its extended coverage might be the reason of the higher claim risk.
+-- The Cancellation Plan exhibits the lowest observed claim rate (0.2322%) despite having the largest policy volume. Claim severity data would be required to assess profitability.
+
+-- Part 5: Sensitivity Analysis 
+
+-- 5.1 Impact of excluding negative sales
+SELECT
+    'Including negative sales' AS scenario,
+    COUNT(*) AS total_policies,
+    SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        AS total_claims,
+    ROUND(100.0 * SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        / COUNT(*), 4) AS claim_probability
+FROM policies
+WHERE Duration &gt;= 0
+
+UNION ALL
+
+SELECT
+    'Excluding negative sales' AS scenario,
+    COUNT(*) AS total_policies,
+    SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        AS total_claims,
+    ROUND(100.0 * SUM(CASE WHEN Claim = 'Yes' THEN 1 ELSE 0 END)
+        / COUNT(*), 4) AS claim_probability
+FROM policies_clean;
+-- This final step proves that excluding negative sales increased the observed claim probability from 1.464% to 1.475%. The absolute difference of 0.011 percentage points
+-- suggests that the overall claim probability is relatively robust to this data-cleaning decision.</sql><current_tab id="0"/></tab_sql></sqlb_project>
