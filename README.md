@@ -1,4 +1,5 @@
 # Travel Insurance Risk Analysis & Premium Pricing
+[🌐 Try the Interactive Travel Insurance Calculator](https://salim282828.github.io/Travel-Insurance-Pricing/)
 
 **Salim Ouled-Mohamed | Actuarial Mathematics, Concordia University**
 
