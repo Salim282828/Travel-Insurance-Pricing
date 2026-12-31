@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trip Risk Lab · Travel insurance calculator</title>
+<meta name="description" content="Explore the cost of travel insurance using historical claim rates. An actuarial study by Salim Ouled-Mohamed.">
+<style>*{box-sizing:border-box}body{margin:0;color:#123746;background:#f5f7f5;font:16px/1.48 system-ui,sans-serif}nav,.heading,main{width:min(980px,92%);margin:auto}nav,nav strong,.field,.line,.title,.options,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{height:70px}nav strong{font-size:21px;letter-spacing:-.8px}a{color:#07675e;font-weight:600;text-decoration:none;font-size:14px}a:hover{text-decoration:underline}
+header{height:386px;position:relative;isolation:isolate}.vista{width:100%;height:100%;position:absolute;inset:0;z-index:-1}.heading{padding-top:36px}.heading span{font-size:11px;font-weight:750;letter-spacing:2px;color:#17625f}h1{font:normal clamp(46px,5vw,67px)/.98 Georgia,serif;letter-spacing:-2px;margin:12px 0}.heading p{margin:0;font-weight:500}
+main{position:relative;margin-top:-122px}article{display:grid;grid-template-columns:1fr 1fr;border-radius:22px;box-shadow:0 18px 44px #173b4917;overflow:hidden;background:white}section{padding:30px 36px;min-width:0}.title{margin-bottom:20px}h2{font-size:21px;letter-spacing:-.5px;margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer}#reset{background:none;border:0;color:#08675c;font-size:14px;font-weight:600}label{font-size:15px;font-weight:650}label small{font-size:12px;color:#617780;font-weight:400;margin-left:5px}.field{margin:7px 0 9px;background:#fafcfb;border:1px solid #bed1d2;padding:8px 14px;border-radius:10px;color:#526e78}.field:focus-within{outline:2px solid #127865}input{background:none;min-width:0;width:100%;font-weight:600;font-size:22px;border:0;outline:none;color:#14374a}.options{gap:7px}.options button{flex:1;padding:7px 1px;white-space:nowrap;border-radius:9px;border:1px solid #cbdada;background:white;font-size:14px;font-weight:550}.options button:hover{background:#e7f6f1}.options [aria-pressed=true]{background:#096b61;color:white;border-color:#096b61}
+#help,#hint,.note,footer{font-size:14px;color:#576e78}#help{margin:8px 0 19px}#hint{margin:0}#hint.error,#help.error{color:#aa302a}
+.ticket{color:white;background:linear-gradient(135deg,#103c4e,#0c2e40);font-variant-numeric:tabular-nums}.ticket h2{font-size:17px;color:#c1e8e4;font-weight:500}.ticket .title{margin-bottom:8px}#duration{font-size:13px;padding:4px 12px;border-radius:20px;background:#ffffff14}output{display:block;font-size:clamp(43px,5vw,64px);letter-spacing:-2px;line-height:1.18;font-weight:600;overflow-wrap:anywhere}#rate{font-size:15px;color:#d5e5e9;margin:10px 0}.perforation{border-top:1px dashed #73959f;margin:21px -36px;position:relative}.perforation:before,.perforation:after{content:'';position:absolute;border-radius:50%;width:20px;height:20px;background:white;left:-10px;top:-10px}.perforation:after{left:auto;right:-10px;background:#f5f7f5}
+.split{height:9px;border-radius:10px;background:linear-gradient(to right,#78dfbf 70%,#89bfea 70% 90%,#ffc476 90%);margin-bottom:17px}.line{font-size:15px;margin-top:12px}.line b{margin-left:auto}.line small{color:#b7cdd6}.line:before{content:'';width:9px;height:9px;background:#78dfbf;border-radius:50%}.line:nth-last-child(2):before{background:#89bfea}.line:last-child:before{background:#ffc476}
+details{padding:24px 0 16px;border-bottom:1px solid #cfdedc}summary{color:#00665d;font-weight:650;cursor:pointer}details p{max-width:78ch}.note{margin:14px 0 24px}footer{border-top:1px solid #cfdedc;padding:18px 0;flex-wrap:wrap}
+@media(max-width:1050px){.vista{object-position:65%}.heading{padding-left:12px}section{padding:25px}.perforation{margin:20px -25px}}
+@media(max-width:760px){nav{height:58px}nav strong{font-size:17px}nav svg{width:30px}nav a{font-size:13px}article{grid-template-columns:1fr}header{height:282px}.heading{padding:20px 0 0}.heading span{font-size:10px}.heading p{font-size:14px;max-width:230px}h1{font-size:39px;margin:7px 0}.vista{height:100%;width:100%}main{margin-top:-70px}section{padding:20px}.title{margin-bottom:12px}.options button{font-size:13px}#help,#hint{font-size:13px}#help{margin-bottom:10px}.field{margin:4px 0 7px;padding:6px 10px}.perforation{margin:17px -20px}.perforation:before{background:#f5f7f5}.ticket .title{margin-bottom:4px}.line{font-size:14px}output{font-size:44px}}
+.options button[aria-pressed=true]:hover{background:#07554f}.heading p{display:inline-block;background:#fff9e0de;padding:4px 10px;border-radius:7px;font-size:15px}.heading{padding-top:28px}.vista{max-height:100%}header{overflow:hidden;background:linear-gradient(#c9e7ed,#fff1cf)}@media(min-width:1440px){.vista{height:auto;top:0}}@media(max-width:1100px){.vista{mask-image:linear-gradient(100deg,transparent 1%,black 60%)}}@media(max-width:760px){.heading{padding-top:18px}.heading p{font-size:13px}.vista{width:860px;left:auto;right:-100px;mask-image:linear-gradient(90deg,transparent 44%,black 84%)}}
+
+@media(max-width:760px){.vista path[stroke-dasharray],.vista path[transform]{display:none}.heading h1{font-size:clamp(33px,9vw,39px)}}
+</style></head>
+<body>
+<nav><strong><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#0d645c"/><path d="M5 25L15 9l6 10 4-6 7 12h-6l-2-4-3 5-6-10-5 9z" fill="#ecfff7"/><circle cx="24" cy="9" r="3" fill="#fcbe6b"/></svg>Trip Risk Lab</strong>
+<a href="https://github.com/Salim282828/Travel-Insurance-Pricing">GitHub project ↗</a></nav>
+<header>
+<svg class="vista" viewBox="0 0 1440 410" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#c9e7ed"/><stop offset=".74" stop-color="#fff1cf"/></linearGradient>
+<linearGradient id="hill" x2="0" y2="1"><stop stop-color="#427a84"/><stop offset="1" stop-color="#85bcb0"/></linearGradient>
+<path id="fir" d="M0 0l-7 16h3l-8 14h5l-9 15H-2v8h4v-8h14L7 30h5L4 16h3z"/>
+<path id="cloud" d="M0 20h142q-8-10-30-9-8-13-28-9Q66-20 43 5 22 0 17 15z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h1440v410H0z"/>
+<circle cx="1136" cy="133" r="89" fill="#fff2c9" opacity=".45"/><circle cx="1136" cy="133" r="66" fill="#ffbf69"/>
+<g fill="#fffdf1" opacity=".84"><use href="#cloud" transform="translate(1190 95) scale(1.45)"/><use href="#cloud" transform="translate(981 130) scale(.71)"/><use href="#cloud" transform="translate(37 84) scale(.8)"/><use href="#cloud" transform="translate(648 195)"/></g>
+<path d="M665 152Q800 11 882 92C925 135 823 151 850 91Q886 24 1004 50" stroke="#2e737c" stroke-width="2" fill="none" stroke-dasharray="6 7"/>
+<path transform="translate(1001 50) rotate(12)" fill="#113f50" d="M-7 1l-5-12h5L1-3l22-1-14-25 7 1L40-4h17q16 4 0 8H40L16 28l-7 1L23 4 1 3l-8 8h-5z"/>
+<path fill="#a2c3c4" d="M0 134l189 106 79-34 140 71 222-55 83 36 140-72 27 9 48-35 52 28 68-21 114 27 141-81 137 49v248H0Z"/>
+<path fill="#71a0ac" d="M0 212l180 24 182 66 158-45 150 32 133-51 66 3 98-56 34 13 94-61 26 18 20-6 94 71 205-88v278H0z"/>
+<path fill="#fff9e9" d="M1001 198l94-61 26 18 20-6 67 51-69-33-12 9-35-21-36 30 11-18z"/>
+<path fill="url(#hill)" d="M0 188l101 72 98 41 279 76 455-98 97-32 79-30 52-30 39-27 102-90 138 112v228H0z"/>
+<path fill="#d4e5df" d="M1161 187l39-27 102-90 138 112-80-49-13 3-47-42-39 47 4-21-55 50-4-7z"/>
+<path fill="#24586a" d="M1302 94l22 35 28 15-13 1 101 73v64l-69-55-58-62 9 2-34-47z"/>
+<path fill="#326e70" d="M0 248q188 94 413 142l604-55 211-59 212-68v202H0z"/>
+<path fill="#164958" d="M0 300l238 83 895-7 307-102v136H0z"/>
+<g fill="#164958"><use href="#fir" transform="translate(0 279) scale(0.38)"/><use href="#fir" transform="translate(9 259) scale(0.90)"/><use href="#fir" transform="translate(18 239) scale(1.43)"/><use href="#fir" transform="translate(27 266) scale(0.88)"/><use href="#fir" transform="translate(36 246) scale(1.40)"/><use href="#fir" transform="translate(45 274) scale(0.86)"/><use href="#fir" transform="translate(54 253) scale(1.38)"/><use href="#fir" transform="translate(63 281) scale(0.83)"/><use href="#fir" transform="translate(72 261) scale(1.36)"/><use href="#fir" transform="translate(81 288) scale(0.81)"/><use href="#fir" transform="translate(90 268) scale(1.33)"/><use href="#fir" transform="translate(99 296) scale(0.79)"/><use href="#fir" transform="translate(108 275) scale(1.31)"/><use href="#fir" transform="translate(117 303) scale(0.77)"/><use href="#fir" transform="translate(126 283) scale(1.29)"/><use href="#fir" transform="translate(135 310) scale(0.74)"/><use href="#fir" transform="translate(144 290) scale(1.27)"/><use href="#fir" transform="translate(153 318) scale(0.72)"/><use href="#fir" transform="translate(162 297) scale(1.24)"/><use href="#fir" transform="translate(171 325) scale(0.70)"/><use href="#fir" transform="translate(180 305) scale(1.22)"/><use href="#fir" transform="translate(189 332) scale(0.68)"/><use href="#fir" transform="translate(198 312) scale(1.20)"/><use href="#fir" transform="translate(207 340) scale(0.65)"/><use href="#fir" transform="translate(216 319) scale(1.18)"/><use href="#fir" transform="translate(225 347) scale(0.63)"/><use href="#fir" transform="translate(234 327) scale(1.15)"/><use href="#fir" transform="translate(243 354) scale(0.61)"/><use href="#fir" transform="translate(252 334) scale(1.13)"/><use href="#fir" transform="translate(261 362) scale(0.58)"/><use href="#fir" transform="translate(270 341) scale(1.11)"/><use href="#fir" transform="translate(279 369) scale(0.56)"/><use href="#fir" transform="translate(1150 377) scale(0.47)"/><use href="#fir" transform="translate(1159 350) scale(0.99)"/><use href="#fir" transform="translate(1168 372) scale(0.45)"/><use href="#fir" transform="translate(1177 345) scale(0.97)"/><use href="#fir" transform="translate(1186 366) scale(0.43)"/><use href="#fir" transform="translate(1195 340) scale(0.95)"/><use href="#fir" transform="translate(1204 361) scale(0.40)"/><use href="#fir" transform="translate(1213 334) scale(0.93)"/><use href="#fir" transform="translate(1222 356) scale(0.38)"/><use href="#fir" transform="translate(1231 329) scale(0.90)"/><use href="#fir" transform="translate(1240 302) scale(1.43)"/><use href="#fir" transform="translate(1249 324) scale(0.88)"/><use href="#fir" transform="translate(1258 297) scale(1.40)"/><use href="#fir" transform="translate(1267 318) scale(0.86)"/><use href="#fir" transform="translate(1276 292) scale(1.38)"/><use href="#fir" transform="translate(1285 313) scale(0.83)"/><use href="#fir" transform="translate(1294 287) scale(1.36)"/><use href="#fir" transform="translate(1303 308) scale(0.81)"/><use href="#fir" transform="translate(1312 281) scale(1.33)"/><use href="#fir" transform="translate(1321 303) scale(0.79)"/><use href="#fir" transform="translate(1330 276) scale(1.31)"/><use href="#fir" transform="translate(1339 297) scale(0.77)"/><use href="#fir" transform="translate(1348 271) scale(1.29)"/><use href="#fir" transform="translate(1357 292) scale(0.74)"/><use href="#fir" transform="translate(1366 265) scale(1.27)"/><use href="#fir" transform="translate(1375 287) scale(0.72)"/><use href="#fir" transform="translate(1384 260) scale(1.24)"/><use href="#fir" transform="translate(1393 282) scale(0.70)"/><use href="#fir" transform="translate(1402 255) scale(1.22)"/><use href="#fir" transform="translate(1411 276) scale(0.68)"/><use href="#fir" transform="translate(1420 250) scale(1.20)"/><use href="#fir" transform="translate(1429 271) scale(0.65)"/><use href="#fir" transform="translate(1438 244) scale(1.18)"/><use href="#fir" transform="translate(1447 266) scale(0.63)"/></g>
+</svg>
+<div class="heading"><span>ACTUARIAL CASE STUDY</span><h1>Travel insurance<br>calculator</h1><p>How much would it cost to insure your trip?</p></div>
+</header>
+<main>
+<article><section>
+<div class="title"><h2>Trip details</h2><button id="reset">↺ Reset</button></div>
+<label for="days">Trip length</label>
+<div class="field"><input id="days" type="number" min="1" max="730" step="1" value="30" required aria-describedby="help"><span>days</span></div>
+<div class="options"><button data-d="7">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button><button data-d="120">120 days</button></div>
+<p id="help"></p>
+<label for="amount">Average cost per claim <small>Optional</small></label>
+<div class="field"><span>$</span><input type="number" id="amount" min=".01" max="1000000" step=".01" value="2000" placeholder="2000" aria-describedby="hint"></div>
+<p id="hint"></p>
+</section>
+<section class="ticket" aria-live="polite">
+<div class="title"><h2>Estimated premium</h2><span id="duration"></span></div>
+<output id="price" for="days amount"></output>
+<p id="rate"></p><div class="perforation"></div>
+<div class="split" aria-hidden="true"></div>
+<div class="line">Expected claims <small>70%</small><b id="loss"></b></div>
+<div class="line">Expenses <small>20%</small><b id="expenses"></b></div>
+<div class="line">Target profit <small>10%</small><b id="profit"></b></div>
+</section></article>
+<details><summary>How is the price calculated?</summary><p id="group"></p><p id="formula"></p><p>Expenses take 20% of the premium and the target profit takes 10%. That leaves 70% for claims. Prices change at the edges of each trip-length group, so the jump from 7 to 8 days reflects how the calculator groups trips.</p></details>
+<p class="note">Based on 62,568 policies with usable trip lengths. The dataset contains no payouts, so the claim cost is an assumption. This example is for learning only.</p>
+<footer><a href="https://www.linkedin.com/in/salim-ouled-mohamed-1a7338322/">Salim Ouled-Mohamed ↗</a><span>Actuarial Mathematics · Concordia University</span></footer>
+</main><script>const groups=[[1,7,12077,76],[8,14,11254,145],[15,30,13972,187],[31,60,11891,169],[61,90,5357,77],[91,730,8017,270]];
+const el=id=>document.getElementById(id),money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const presets=document.querySelectorAll('[data-d]');
+function update(){
+ const field=el('amount'),valid=field.validity.valid;
+ const amount=field.value===''?2000:field.valueAsNumber;
+ el('hint').classList.toggle('error',!valid);
+ el('hint').textContent=valid?'Keep $2,000 or change the assumed payout per claim.':'Enter $0.01 to $1,000,000 with up to two decimal places.';
+ const d=el('days').valueAsNumber;
+ const band=Number.isInteger(d)&&groups.find(([lo,hi])=>lo<=d&&d<=hi);
+ presets.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.d)===d));
+ el('help').classList.toggle('error',!band);
+ el('help').textContent=band?'Enter 1 to 730 whole days.':'Choose a whole number from 1 to 730.';
+ el('duration').textContent=band?d+(d===1?' day':' days'):'';
+ if(!band||!valid){
+  el('rate').textContent='';
+  for(const id of ['price','loss','expenses','profit'])el(id).textContent='—';
+  el('group').textContent='Check the highlighted input to see the calculation.';el('formula').textContent='';return;
+ }
+ const [lo,hi,n,k]=band,rate=k/n,cost=rate*amount,price=cost/.70;
+ for(const [id,value] of Object.entries({price,loss:cost,expenses:price*.2,profit:price*.1}))el(id).textContent=money(value);
+ el('rate').textContent='For trips of '+lo+'–'+hi+' days, '+(100*rate).toFixed(2)+'% of policies had a reported claim.';
+ el('group').textContent='For trips lasting '+lo+'–'+hi+' days, '+k+' of '+n.toLocaleString('en-US')+' policies reported a claim. That’s a claim rate of '+(rate*100).toFixed(4)+'%.';
+ el('formula').textContent='('+k+' ÷ '+n.toLocaleString('en-US')+') × '+money(amount)+' = '+money(cost)+' in expected claims per policy. Dividing the unrounded cost by 70% gives '+money(price)+'.';
+}
+el('days').oninput=el('amount').oninput=update;
+el('reset').onclick=()=>{el('days').value=30;el('amount').value=2000;update()};
+presets.forEach(b=>b.onclick=()=>{el('days').value=b.dataset.d;update()});
+update();
+</script></body></html>
